@@ -10,6 +10,7 @@ import SwiftUI
 /// completes the task), and an inline add-step field.
 struct StepListSection: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(TimerService.self) private var timerService
     @Bindable var task: TaskItem
     /// Called after any change that can move the reminder anchor.
     var onProgressChange: () -> Void = {}
@@ -43,7 +44,12 @@ struct StepListSection: View {
             // Virtual last step: completion. Tapping toggles the whole task.
             Button {
                 withAnimation {
-                    task.completedAt = task.isCompleted ? nil : .now
+                    if task.isCompleted {
+                        task.completedAt = nil
+                    } else {
+                        timerService.stop(task)
+                        task.completedAt = .now
+                    }
                 }
                 onProgressChange()
             } label: {

@@ -8,6 +8,7 @@ import SwiftUI
 
 struct TaskListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(TimerService.self) private var timerService
     @Query(sort: \TaskItem.createdAt, order: .reverse) private var tasks: [TaskItem]
     @State private var showDone = false
 
@@ -128,7 +129,12 @@ struct TaskListView: View {
 
     private func toggleCompletion(_ task: TaskItem) {
         withAnimation {
-            task.completedAt = task.isCompleted ? nil : .now
+            if task.isCompleted {
+                task.completedAt = nil
+            } else {
+                timerService.stop(task)
+                task.completedAt = .now
+            }
         }
     }
 

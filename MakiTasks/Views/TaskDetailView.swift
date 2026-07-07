@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // See the LICENSE file in the repository root for full license text.
 
+import MakiTasksCore
 import SwiftData
 import SwiftUI
 
 struct TaskDetailView: View {
     @Bindable var task: TaskItem
+    @State private var showTimeEditor = false
 
     var body: some View {
         Form {
@@ -23,6 +25,8 @@ struct TaskDetailView: View {
                 }
 
                 deadlineRow
+
+                timeSpentRow
             }
 
             Section {
@@ -33,6 +37,31 @@ struct TaskDetailView: View {
         }
         .navigationTitle(task.title)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showTimeEditor) {
+            TimeSpentEditor(task: task)
+        }
+    }
+
+    private var timeSpentRow: some View {
+        Button {
+            showTimeEditor = true
+        } label: {
+            LabeledContent("Time spent") {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    Text(
+                        DurationFormatting.compact(
+                            TimeAccumulation.total(
+                                accumulated: task.accumulatedSeconds,
+                                runningSince: task.timerStartedAt,
+                                now: context.date
+                            )
+                        )
+                    )
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Tap to adjust time spent")
     }
 
     @ViewBuilder

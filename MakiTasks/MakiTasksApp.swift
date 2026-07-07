@@ -7,10 +7,24 @@ import SwiftUI
 
 @main
 struct MakiTasksApp: App {
+    private let container: ModelContainer
+    @State private var timerService: TimerService
+
+    init() {
+        do {
+            let container = try ModelContainer(for: TaskItem.self, Step.self)
+            self.container = container
+            _timerService = State(initialValue: TimerService(modelContext: container.mainContext))
+        } catch {
+            fatalError("Failed to create model container: \(error)")
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             TaskListView()
         }
-        .modelContainer(for: [TaskItem.self, Step.self])
+        .modelContainer(container)
+        .environment(timerService)
     }
 }
