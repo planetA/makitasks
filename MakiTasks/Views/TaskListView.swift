@@ -32,6 +32,16 @@ struct TaskListView: View {
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Tasks")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        SettingsView()
+                    } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel("Settings")
+                }
+            }
             .overlay {
                 if tasks.isEmpty {
                     ContentUnavailableView(

@@ -10,8 +10,10 @@ import UserNotifications
 struct MakiTasksApp: App {
     private let container: ModelContainer
     private let notificationDelegate: NotificationDelegate
+    @Environment(\.scenePhase) private var scenePhase
     @State private var timerService: TimerService
     @State private var notifications: NotificationService
+    @State private var calendarSync: CalendarSyncService
     @State private var scheduler: ReminderScheduler
     @State private var router: AppRouter
 
@@ -22,10 +24,12 @@ struct MakiTasksApp: App {
 
             let timerService = TimerService(modelContext: container.mainContext)
             let notifications = NotificationService()
-            let scheduler = ReminderScheduler(notifications: notifications)
+            let calendarSync = CalendarSyncService()
+            let scheduler = ReminderScheduler(notifications: notifications, calendarSync: calendarSync)
             let router = AppRouter()
             _timerService = State(initialValue: timerService)
             _notifications = State(initialValue: notifications)
+            _calendarSync = State(initialValue: calendarSync)
             _scheduler = State(initialValue: scheduler)
             _router = State(initialValue: router)
 
@@ -50,10 +54,18 @@ struct MakiTasksApp: App {
     var body: some Scene {
         WindowGroup {
             TaskListView()
+                .onChange(of: scenePhase) {
+                    // Re-derive schedules and mirrored events when coming to
+                    // the foreground; heals events deleted in Calendar.app.
+                    if scenePhase == .active {
+                        scheduler.reconcileAll(in: container.mainContext)
+                    }
+                }
         }
         .modelContainer(container)
         .environment(timerService)
         .environment(notifications)
+        .environment(calendarSync)
         .environment(scheduler)
         .environment(router)
     }

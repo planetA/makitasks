@@ -14,9 +14,11 @@ import SwiftData
 @Observable
 final class ReminderScheduler {
     private let notifications: NotificationService
+    private let calendarSync: CalendarSyncService
 
-    init(notifications: NotificationService) {
+    init(notifications: NotificationService, calendarSync: CalendarSyncService) {
         self.notifications = notifications
+        self.calendarSync = calendarSync
     }
 
     static func reminderNotificationID(for task: TaskItem) -> String {
@@ -30,6 +32,7 @@ final class ReminderScheduler {
     func reminderDidChange(for task: TaskItem) {
         rescheduleReminderNotification(for: task)
         rescheduleDeadlineNotification(for: task)
+        calendarSync.sync(task)
     }
 
     /// Cancels everything scheduled for a task. Call before deleting it.
@@ -42,6 +45,7 @@ final class ReminderScheduler {
         )
         task.reminderNotificationID = nil
         task.deadlineNotificationID = nil
+        calendarSync.removeEvents(for: task)
     }
 
     /// Re-derives all schedules from the store, e.g. at launch. Notification
