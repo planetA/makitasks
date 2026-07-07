@@ -11,5 +11,6 @@ struct MakiTasksApp: App {
         WindowGroup {
             TaskListView()
         }
+        .modelContainer(for: [TaskItem.self, Step.self])
     }
 }
