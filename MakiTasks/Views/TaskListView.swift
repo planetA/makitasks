@@ -40,29 +40,34 @@ struct TaskListView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 QuickAddBar()
             }
+            .navigationDestination(for: TaskItem.self) { task in
+                TaskDetailView(task: task)
+            }
         }
     }
 
     private func row(for task: TaskItem) -> some View {
-        TaskRowView(task: task, onCompletionToggle: toggleCompletion)
-            .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                Button {
-                    toggleCompletion(task)
-                } label: {
-                    Label(
-                        task.isCompleted ? "Reopen" : "Done",
-                        systemImage: task.isCompleted ? "arrow.uturn.backward" : "checkmark"
-                    )
-                }
-                .tint(.green)
+        NavigationLink(value: task) {
+            TaskRowView(task: task, onCompletionToggle: toggleCompletion)
+        }
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            Button {
+                toggleCompletion(task)
+            } label: {
+                Label(
+                    task.isCompleted ? "Reopen" : "Done",
+                    systemImage: task.isCompleted ? "arrow.uturn.backward" : "checkmark"
+                )
             }
-            .swipeActions(edge: .trailing) {
-                Button(role: .destructive) {
-                    delete(task)
-                } label: {
-                    Label("Delete", systemImage: "trash")
-                }
+            .tint(.green)
+        }
+        .swipeActions(edge: .trailing) {
+            Button(role: .destructive) {
+                delete(task)
+            } label: {
+                Label("Delete", systemImage: "trash")
             }
+        }
     }
 
     @ViewBuilder
