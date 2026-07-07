@@ -27,10 +27,19 @@ struct TaskRowView: View {
                     .strikethrough(task.isCompleted)
                     .foregroundStyle(task.isCompleted ? .secondary : .primary)
                     .lineLimit(2)
-                if let deadline = task.deadline, !task.isCompleted {
-                    Label(deadline.compactBadge, systemImage: "flag")
-                        .font(.caption)
-                        .foregroundStyle(deadline < .now ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                if !task.isCompleted {
+                    HStack(spacing: 8) {
+                        if let deadline = task.deadline {
+                            Label(deadline.compactBadge, systemImage: "flag")
+                                .foregroundStyle(
+                                    deadline < .now ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                        }
+                        if let reminder = task.nextReminder {
+                            Label(reminder.compactBadge, systemImage: "bell")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .font(.caption)
                 }
             }
 

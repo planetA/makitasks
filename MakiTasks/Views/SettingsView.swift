@@ -5,6 +5,7 @@
 import EventKit
 import SwiftData
 import SwiftUI
+import UIKit
 
 struct SettingsView: View {
     @Environment(CalendarSyncService.self) private var calendarSync

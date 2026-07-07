@@ -36,7 +36,8 @@ final class NotificationService {
         let category = UNNotificationCategory(
             identifier: Category.taskReminder,
             actions: [completeStep, snooze],
-            intentIdentifiers: []
+            intentIdentifiers: [],
+            options: []
         )
         center.setNotificationCategories([category])
     }

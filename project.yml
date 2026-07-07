@@ -40,6 +40,9 @@ targets:
       - MakiTasksTests
     dependencies:
       - target: MakiTasks
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
 
 schemes:
   MakiTasks:
