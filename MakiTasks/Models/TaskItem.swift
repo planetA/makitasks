@@ -3,6 +3,7 @@
 // See the LICENSE file in the repository root for full license text.
 
 import Foundation
+import MakiTasksCore
 import SwiftData
 
 /// A task. Named `TaskItem` to avoid colliding with Swift Concurrency's `Task`.
@@ -48,10 +49,44 @@ final class TaskItem {
 
     var isCompleted: Bool { completedAt != nil }
 
-    /// The computed next reminder. Placeholder until the reminder engine
-    /// lands: absolute reminders only.
+    /// Bridge between the decomposed stored fields and the core rule enum.
+    /// At most one of the two stored fields is non-nil.
+    var reminderRule: ReminderRule? {
+        get {
+            if let date = reminderAbsoluteDate { return .at(date) }
+            if let interval = reminderIntervalAfterLastStep { return .afterLastStep(interval) }
+            return nil
+        }
+        set {
+            switch newValue {
+            case .at(let date):
+                reminderAbsoluteDate = date
+                reminderIntervalAfterLastStep = nil
+            case .afterLastStep(let interval):
+                reminderAbsoluteDate = nil
+                reminderIntervalAfterLastStep = interval
+            case nil:
+                reminderAbsoluteDate = nil
+                reminderIntervalAfterLastStep = nil
+            }
+        }
+    }
+
+    /// The computed next reminder — always derived from the rule and the
+    /// step completion times, never a stored copy.
     var nextReminder: Date? {
-        isCompleted ? nil : reminderAbsoluteDate
+        ReminderEngine.nextReminder(
+            rule: reminderRule,
+            createdAt: createdAt,
+            stepCompletions: steps.compactMap(\.completedAt),
+            taskCompletedAt: completedAt,
+            now: .now
+        )
+    }
+
+    /// The first not-yet-completed step, in user order.
+    var firstPendingStep: Step? {
+        orderedSteps.first { !$0.isCompleted }
     }
 
     /// The task's next actionable moment, used for list grouping: the earlier

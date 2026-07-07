@@ -7,6 +7,7 @@ import SwiftData
 import SwiftUI
 
 struct TaskDetailView: View {
+    @Environment(ReminderScheduler.self) private var scheduler
     @Bindable var task: TaskItem
     @State private var showTimeEditor = false
 
@@ -19,6 +20,10 @@ struct TaskDetailView: View {
 
             Section("Details") {
                 LabeledContent("Created", value: task.createdAt.fieldLabel)
+
+                ReminderPickerView(task: task) {
+                    scheduler.reminderDidChange(for: task)
+                }
 
                 if let nextReminder = task.nextReminder {
                     LabeledContent("Next reminder", value: nextReminder.fieldLabel)
@@ -33,7 +38,9 @@ struct TaskDetailView: View {
                 MarkdownDescriptionView(task: task)
             }
 
-            StepListSection(task: task)
+            StepListSection(task: task) {
+                scheduler.reminderDidChange(for: task)
+            }
         }
         .navigationTitle(task.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -71,12 +78,16 @@ struct TaskDetailView: View {
                 "Deadline",
                 selection: Binding(
                     get: { deadline },
-                    set: { task.deadline = $0 }
+                    set: {
+                        task.deadline = $0
+                        scheduler.reminderDidChange(for: task)
+                    }
                 ),
                 displayedComponents: [.date, .hourAndMinute]
             )
             Button("Remove deadline", role: .destructive) {
                 task.deadline = nil
+                scheduler.reminderDidChange(for: task)
             }
         } else {
             Button("Set deadline") {
@@ -86,6 +97,7 @@ struct TaskDetailView: View {
                     of: Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
                 )
                 task.deadline = tomorrow9
+                scheduler.reminderDidChange(for: task)
             }
         }
     }

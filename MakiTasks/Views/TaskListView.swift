@@ -9,11 +9,14 @@ import SwiftUI
 struct TaskListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(TimerService.self) private var timerService
+    @Environment(ReminderScheduler.self) private var scheduler
+    @Environment(AppRouter.self) private var router
     @Query(sort: \TaskItem.createdAt, order: .reverse) private var tasks: [TaskItem]
     @State private var showDone = false
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 ForEach(groupedTasks, id: \.section) { group in
                     if group.section == .done {
@@ -43,6 +46,13 @@ struct TaskListView: View {
             }
             .navigationDestination(for: TaskItem.self) { task in
                 TaskDetailView(task: task)
+            }
+            .onChange(of: router.pendingTaskID) {
+                guard let id = router.pendingTaskID,
+                    let task = tasks.first(where: { $0.id == id })
+                else { return }
+                router.pendingTaskID = nil
+                path.append(task)
             }
         }
     }
@@ -136,9 +146,11 @@ struct TaskListView: View {
                 task.completedAt = .now
             }
         }
+        scheduler.reminderDidChange(for: task)
     }
 
     private func delete(_ task: TaskItem) {
+        scheduler.willDelete(task)
         withAnimation {
             modelContext.delete(task)
         }

@@ -4,17 +4,44 @@
 
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 @main
 struct MakiTasksApp: App {
     private let container: ModelContainer
+    private let notificationDelegate: NotificationDelegate
     @State private var timerService: TimerService
+    @State private var notifications: NotificationService
+    @State private var scheduler: ReminderScheduler
+    @State private var router: AppRouter
 
     init() {
         do {
             let container = try ModelContainer(for: TaskItem.self, Step.self)
             self.container = container
-            _timerService = State(initialValue: TimerService(modelContext: container.mainContext))
+
+            let timerService = TimerService(modelContext: container.mainContext)
+            let notifications = NotificationService()
+            let scheduler = ReminderScheduler(notifications: notifications)
+            let router = AppRouter()
+            _timerService = State(initialValue: timerService)
+            _notifications = State(initialValue: notifications)
+            _scheduler = State(initialValue: scheduler)
+            _router = State(initialValue: router)
+
+            notifications.registerCategories()
+            notificationDelegate = NotificationDelegate(
+                container: container,
+                scheduler: scheduler,
+                notifications: notifications,
+                router: router
+            )
+            UNUserNotificationCenter.current().delegate = notificationDelegate
+
+            // Notification identifiers are deterministic per task, so
+            // re-deriving every schedule at launch is idempotent and heals
+            // anything that drifted while the app was not running.
+            scheduler.reconcileAll(in: container.mainContext)
         } catch {
             fatalError("Failed to create model container: \(error)")
         }
@@ -26,5 +53,8 @@ struct MakiTasksApp: App {
         }
         .modelContainer(container)
         .environment(timerService)
+        .environment(notifications)
+        .environment(scheduler)
+        .environment(router)
     }
 }
