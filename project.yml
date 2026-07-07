@@ -1,0 +1,51 @@
+name: MakiTasks
+options:
+  bundleIdPrefix: org.planeta
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "15.0"
+  createIntermediateGroups: true
+
+packages:
+  MakiTasksCore:
+    path: Packages/MakiTasksCore
+
+targets:
+  MakiTasks:
+    type: application
+    platform: iOS
+    sources:
+      - MakiTasks
+    dependencies:
+      - package: MakiTasksCore
+    settings:
+      base:
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 0.1.0
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_CFBundleDisplayName: MakiTasks
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: >-
+          MakiTasks mirrors your deadlines and reminders into its own dedicated
+          calendar so they show up next to the rest of your schedule. It never
+          reads or modifies your other calendars.
+
+  MakiTasksTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - MakiTasksTests
+    dependencies:
+      - target: MakiTasks
+
+schemes:
+  MakiTasks:
+    build:
+      targets:
+        MakiTasks: all
+    test:
+      targets:
+        - MakiTasksTests

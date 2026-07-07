@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  linux-core:
+    name: Core package tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run MakiTasksCore tests
+        run: swift test --package-path Packages/MakiTasksCore
+      - name: Lint formatting
+        run: swift format lint --strict --recursive MakiTasks Packages MakiTasksTests
+
+  macos-build:
+    name: App build & tests (macOS)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project MakiTasks.xcodeproj \
+            -scheme MakiTasks \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            build test
